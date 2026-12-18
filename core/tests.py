@@ -2,7 +2,28 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Category, ProfessionalProfile
+from .models import Category, City, ProfessionalProfile
+
+
+class CityDropdownOrderingTests(TestCase):
+	def test_city_dropdowns_are_alphabetical_and_exclude_inactive_cities(self):
+		City.objects.create(name='София', slug='sofia', order=-1)
+		City.objects.create(name='Варна', slug='varna', order=10)
+		City.objects.create(name='Бургас', slug='burgas', order=20)
+		City.objects.create(name='Асеновград', slug='asenovgrad', is_active=False)
+
+		for page in ('home', 'search'):
+			with self.subTest(page=page):
+				response = self.client.get(reverse(page))
+				self.assertEqual(response.status_code, 200)
+				self.assertEqual(
+					list(response.context['cities'].values_list('name', flat=True)),
+					['Бургас', 'Варна', 'София'],
+				)
+				content = response.content.decode()
+				self.assertLess(content.index('value="burgas"'), content.index('value="varna"'))
+				self.assertLess(content.index('value="varna"'), content.index('value="sofia"'))
+				self.assertNotIn('value="asenovgrad"', content)
 
 
 class ProfessionalProfileEditTests(TestCase):

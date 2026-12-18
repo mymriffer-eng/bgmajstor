@@ -10,7 +10,7 @@ from .forms import ClientRegistrationForm, ProfessionalRegistrationForm, Profess
 def home(request):
     """Начална страница на BGmajstor.eu"""
     categories = Category.objects.filter(is_active=True)
-    cities = City.objects.filter(is_active=True).order_by('order', 'name')
+    cities = City.objects.filter(is_active=True).order_by('name')
     recent_professionals = ProfessionalProfile.objects.filter(
         is_active=True
     ).select_related('user').prefetch_related('categories', 'images').order_by('-created_at')[:6]
@@ -57,7 +57,7 @@ def search(request):
             pass
     
     categories = Category.objects.filter(is_active=True)
-    cities = City.objects.filter(is_active=True).order_by('order', 'name')
+    cities = City.objects.filter(is_active=True).order_by('name')
     
     context = {
         'professionals': professionals,
